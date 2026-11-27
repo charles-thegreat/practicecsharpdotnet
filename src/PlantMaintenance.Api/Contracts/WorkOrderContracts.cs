@@ -13,8 +13,6 @@ public class WorkOrderQuery
     public WorkOrderStatus? Status { get; init; }
     public WorkOrderPriority? Priority { get; init; }
     public int? EquipmentId { get; init; }
-    public int? TechnicianId { get; init; }
-    public bool Unassigned { get; init; }
 
     [Range(1, int.MaxValue, ErrorMessage = "Page must be 1 or higher.")]
     public int Page { get; init; } = 1;
@@ -48,7 +46,6 @@ public record WorkOrderDetail(
     DateOnly? DueDate,
     DateTime? StartedAt,
     DateTime? CompletedAt,
-    int? DowntimeMinutes,
     bool IsOverdue,
     IReadOnlyList<WorkOrderStatus> AllowedNextStatuses);
 
@@ -58,7 +55,7 @@ public record TechnicianRef(int Id, string Name);
 
 public class CreateWorkOrderRequest
 {
-    [Required, StringLength(200, MinimumLength = 5)]
+    [Required, StringLength(200)]
     public string Title { get; init; } = "";
 
     [StringLength(2000)]
@@ -79,7 +76,4 @@ public class ChangeStatusRequest
 {
     [Required]
     public WorkOrderStatus? Status { get; init; }
-
-    [Range(0, 60 * 24 * 14)]
-    public int? DowntimeMinutes { get; init; }
 }

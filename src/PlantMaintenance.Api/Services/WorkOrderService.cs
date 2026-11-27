@@ -35,21 +35,12 @@ public class WorkOrderService(AppDbContext db, TimeProvider clock) : IWorkOrderS
             workOrders = workOrders.Where(w => w.EquipmentId == equipmentId);
         }
 
-        if (query.Unassigned)
-        {
-            workOrders = workOrders.Where(w => w.TechnicianId == null);
-        }
-        else if (query.TechnicianId is { } technicianId)
-        {
-            workOrders = workOrders.Where(w => w.TechnicianId == technicianId);
-        }
-
         var total = await workOrders.CountAsync(ct);
         var items = await ProjectToListItems(
                 workOrders
                     .OrderByDescending(w => w.ReportedAt)
                     .ThenByDescending(w => w.Id)
-                    .Skip((query.Page - 1) * query.PageSize)
+                    .Skip(query.Page * query.PageSize)
                     .Take(query.PageSize),
                 PlantClock.Today(clock))
             .ToListAsync(ct);
@@ -59,12 +50,7 @@ public class WorkOrderService(AppDbContext db, TimeProvider clock) : IWorkOrderS
 
     public async Task<WorkOrderDetail?> GetAsync(int id, CancellationToken ct = default)
     {
-        var workOrder = await db.WorkOrders
-            .AsNoTracking()
-            .Include(w => w.Equipment)
-            .Include(w => w.Technician)
-            .FirstOrDefaultAsync(w => w.Id == id, ct);
-
+        var workOrder = await db.WorkOrders.FindAsync([id], ct);
         return workOrder is null ? null : ToDetail(workOrder);
     }
 
@@ -74,12 +60,6 @@ public class WorkOrderService(AppDbContext db, TimeProvider clock) : IWorkOrderS
         if (equipment is null || !equipment.IsActive)
         {
             return ServiceResult<WorkOrderDetail>.Invalid(nameof(request.EquipmentId), "Choose active equipment.");
-        }
-
-        var today = PlantClock.Today(clock);
-        if (request.DueDate is { } due && due < today)
-        {
-            return ServiceResult<WorkOrderDetail>.Invalid(nameof(request.DueDate), "The due date can't be in the past.");
         }
 
         var workOrder = new WorkOrder
@@ -151,12 +131,6 @@ public class WorkOrderService(AppDbContext db, TimeProvider clock) : IWorkOrderS
             return ServiceResult<WorkOrderDetail>.Conflict(problem);
         }
 
-        if (newStatus == WorkOrderStatus.Completed && request.DowntimeMinutes is null)
-        {
-            return ServiceResult<WorkOrderDetail>.Invalid(
-                nameof(request.DowntimeMinutes), "Enter how many minutes the equipment was down (0 if none).");
-        }
-
         var now = clock.GetUtcNow().UtcDateTime;
         workOrder.Status = newStatus;
         if (newStatus == WorkOrderStatus.InProgress)
@@ -166,7 +140,6 @@ public class WorkOrderService(AppDbContext db, TimeProvider clock) : IWorkOrderS
         else if (newStatus == WorkOrderStatus.Completed)
         {
             workOrder.CompletedAt = now;
-            workOrder.DowntimeMinutes = request.DowntimeMinutes;
         }
 
         await db.SaveChangesAsync(ct);
@@ -194,7 +167,6 @@ public class WorkOrderService(AppDbContext db, TimeProvider clock) : IWorkOrderS
             w.DueDate,
             w.StartedAt,
             w.CompletedAt,
-            w.DowntimeMinutes,
             WorkOrderRules.IsOpen(w.Status) && w.DueDate < today,
             WorkOrderRules.AllowedTransitions[w.Status]);
     }

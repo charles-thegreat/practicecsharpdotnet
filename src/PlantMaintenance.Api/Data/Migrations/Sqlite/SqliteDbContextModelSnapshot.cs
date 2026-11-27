@@ -51,7 +51,7 @@ namespace PlantMaintenance.Api.Data.Migrations.Sqlite
                     b.HasIndex("AssetTag")
                         .IsUnique();
 
-                    b.ToTable("Equipment");
+                    b.ToTable("Equipment", (string)null);
                 });
 
             modelBuilder.Entity("PlantMaintenance.Api.Domain.Technician", b =>
@@ -80,7 +80,7 @@ namespace PlantMaintenance.Api.Data.Migrations.Sqlite
 
                     b.HasKey("Id");
 
-                    b.ToTable("Technicians");
+                    b.ToTable("Technicians", (string)null);
                 });
 
             modelBuilder.Entity("PlantMaintenance.Api.Domain.WorkOrder", b =>
@@ -96,9 +96,6 @@ namespace PlantMaintenance.Api.Data.Migrations.Sqlite
                         .IsRequired()
                         .HasMaxLength(2000)
                         .HasColumnType("TEXT");
-
-                    b.Property<int?>("DowntimeMinutes")
-                        .HasColumnType("INTEGER");
 
                     b.Property<DateOnly?>("DueDate")
                         .HasColumnType("TEXT");
@@ -142,7 +139,7 @@ namespace PlantMaintenance.Api.Data.Migrations.Sqlite
 
                     b.HasIndex("TechnicianId");
 
-                    b.ToTable("WorkOrders");
+                    b.ToTable("WorkOrders", (string)null);
                 });
 
             modelBuilder.Entity("PlantMaintenance.Api.Domain.WorkOrder", b =>

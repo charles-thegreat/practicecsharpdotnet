@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react'
-import { api, ApiError, errorMessage, PRIORITIES, todayIso, type EquipmentSummary, type Priority } from '../api.ts'
+import { api, errorMessage, PRIORITIES, type EquipmentSummary, type Priority } from '../api.ts'
 
 interface Props {
   equipment: EquipmentSummary[]
@@ -13,7 +13,7 @@ export function NewWorkOrderForm({ equipment, onCreated }: Props) {
   const [dueDate, setDueDate] = useState('')
   const [description, setDescription] = useState('')
   const [saving, setSaving] = useState(false)
-  const [error, setError] = useState<ApiError | string | null>(null)
+  const [error, setError] = useState<string | null>(null)
 
   async function handleSubmit(event: FormEvent) {
     event.preventDefault()
@@ -34,19 +34,11 @@ export function NewWorkOrderForm({ equipment, onCreated }: Props) {
       setDescription('')
       onCreated(created.id)
     } catch (e) {
-      setError(e instanceof ApiError ? e : errorMessage(e))
+      setError(errorMessage(e))
     } finally {
       setSaving(false)
     }
   }
-
-  const fieldError = (field: string) =>
-    error instanceof ApiError && error.errorsFor(field).length > 0 ? (
-      <span className="field-error">{error.errorsFor(field).join(' ')}</span>
-    ) : null
-
-  const generalError =
-    typeof error === 'string' ? error : error && Object.keys(error.fieldErrors).length === 0 ? error.message : null
 
   return (
     <form className="card form" onSubmit={handleSubmit} noValidate>
@@ -55,7 +47,6 @@ export function NewWorkOrderForm({ equipment, onCreated }: Props) {
       <label>
         Title
         <input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="e.g. Hydraulic leak at press 2" />
-        {fieldError('Title')}
       </label>
 
       <label>
@@ -70,7 +61,6 @@ export function NewWorkOrderForm({ equipment, onCreated }: Props) {
               </option>
             ))}
         </select>
-        {fieldError('EquipmentId')}
       </label>
 
       <div className="form-row">
@@ -83,23 +73,20 @@ export function NewWorkOrderForm({ equipment, onCreated }: Props) {
               </option>
             ))}
           </select>
-          {fieldError('Priority')}
         </label>
 
         <label>
           Due date
-          <input type="date" value={dueDate} min={todayIso()} onChange={(e) => setDueDate(e.target.value)} />
-          {fieldError('DueDate')}
+          <input type="date" value={dueDate} onChange={(e) => setDueDate(e.target.value)} />
         </label>
       </div>
 
       <label>
         Description
         <textarea rows={4} value={description} onChange={(e) => setDescription(e.target.value)} />
-        {fieldError('Description')}
       </label>
 
-      {generalError && <p className="error">{generalError}</p>}
+      {error && <p className="error">{error}</p>}
 
       <button type="submit" className="primary" disabled={saving}>
         {saving ? 'Saving…' : 'Create work order'}

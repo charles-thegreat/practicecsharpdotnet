@@ -26,7 +26,7 @@ public static class WorkOrderRules
             return $"A work order that is {from} can't be moved to {to}.";
         }
 
-        if (to == WorkOrderStatus.InProgress && technicianId is null)
+        if (to == WorkOrderStatus.InProgress && technicianId <= 0)
         {
             return "Assign a technician before starting work.";
         }

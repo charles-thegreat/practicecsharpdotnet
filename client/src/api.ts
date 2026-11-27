@@ -38,7 +38,6 @@ export interface WorkOrderDetail {
   dueDate: string | null
   startedAt: string | null
   completedAt: string | null
-  downtimeMinutes: number | null
   isOverdue: boolean
   allowedNextStatuses: Status[]
 }
@@ -47,8 +46,6 @@ export interface WorkOrderFilters {
   status?: Status
   priority?: Priority
   equipmentId?: number
-  technicianId?: number
-  unassigned?: boolean
   page: number
   pageSize: number
 }
@@ -69,7 +66,6 @@ export interface EquipmentSummary {
   type: string
   isActive: boolean
   openWorkOrders: number
-  downtimeMinutesLast90Days: number
 }
 
 export interface TechnicianSummary {
@@ -122,12 +118,6 @@ export class ApiError extends Error {
     this.status = status
     this.fieldErrors = fieldErrors
   }
-
-  /** Messages for one field, matching the API's key case-insensitively. */
-  errorsFor(field: string): string[] {
-    const key = Object.keys(this.fieldErrors).find((k) => k.toLowerCase() === field.toLowerCase())
-    return key ? this.fieldErrors[key] : []
-  }
 }
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
@@ -172,8 +162,8 @@ export const api = {
     request<WorkOrderDetail>('/api/work-orders', { method: 'POST', body: json(body) }),
   assignTechnician: (id: number, technicianId: number | null) =>
     request<WorkOrderDetail>(`/api/work-orders/${id}/technician`, { method: 'PUT', body: json({ technicianId }) }),
-  changeStatus: (id: number, status: Status, downtimeMinutes?: number) =>
-    request<WorkOrderDetail>(`/api/work-orders/${id}/status`, { method: 'PUT', body: json({ status, downtimeMinutes }) }),
+  changeStatus: (id: number, status: Status) =>
+    request<WorkOrderDetail>(`/api/work-orders/${id}/status`, { method: 'PUT', body: json({ status }) }),
   listEquipment: () => request<EquipmentSummary[]>('/api/equipment'),
   listTechnicians: () => request<TechnicianSummary[]>('/api/technicians'),
   getDashboard: () => request<Dashboard>('/api/reports/dashboard'),
@@ -196,10 +186,4 @@ export function formatDate(isoDate: string | null): string {
   if (!isoDate) return '—'
   const [y, m, d] = isoDate.split('-').map(Number)
   return new Date(y, m - 1, d).toLocaleDateString(undefined, { dateStyle: 'medium' })
-}
-
-export function todayIso(): string {
-  const now = new Date()
-  const local = new Date(now.getTime() - now.getTimezoneOffset() * 60_000)
-  return local.toISOString().slice(0, 10)
 }

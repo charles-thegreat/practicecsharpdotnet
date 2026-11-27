@@ -18,5 +18,4 @@ public class WorkOrder
     public DateOnly? DueDate { get; set; }
     public DateTime? StartedAt { get; set; }
     public DateTime? CompletedAt { get; set; }
-    public int? DowntimeMinutes { get; set; }
 }

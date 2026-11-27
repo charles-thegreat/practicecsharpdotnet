@@ -18,7 +18,6 @@ export function EquipmentTable({ equipment, onShowWorkOrders }: Props) {
               <th>Line</th>
               <th>Type</th>
               <th className="num">Open work orders</th>
-              <th className="num">Downtime, last 90 days</th>
             </tr>
           </thead>
           <tbody>
@@ -36,7 +35,6 @@ export function EquipmentTable({ equipment, onShowWorkOrders }: Props) {
                     {e.openWorkOrders}
                   </button>
                 </td>
-                <td className="num">{(e.downtimeMinutesLast90Days / 60).toFixed(1)} h</td>
               </tr>
             ))}
           </tbody>

@@ -15,8 +15,6 @@ public class EquipmentService(AppDbContext db, TimeProvider clock) : IEquipmentS
 {
     public async Task<List<EquipmentSummary>> ListAsync(CancellationToken ct = default)
     {
-        var since = clock.GetUtcNow().UtcDateTime.AddDays(-90);
-
         return await db.Equipment
             .AsNoTracking()
             .OrderBy(e => e.Line)
@@ -28,10 +26,7 @@ public class EquipmentService(AppDbContext db, TimeProvider clock) : IEquipmentS
                 e.Line,
                 e.Type,
                 e.IsActive,
-                e.WorkOrders.Count(w => WorkOrderRules.OpenStatuses.Contains(w.Status)),
-                e.WorkOrders
-                    .Where(w => w.CompletedAt >= since)
-                    .Sum(w => w.DowntimeMinutes ?? 0)))
+                e.WorkOrders.Count(w => WorkOrderRules.OpenStatuses.Contains(w.Status))))
             .ToListAsync(ct);
     }
 

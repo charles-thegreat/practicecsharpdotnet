@@ -3,11 +3,11 @@
 ### Dashboard
 GET {{api}}/api/reports/dashboard
 
-### Work orders (paged; filters: status, priority, equipmentId, technicianId, unassigned)
+### Work orders (paged; filters: status, priority, equipmentId)
 GET {{api}}/api/work-orders?page=1&pageSize=20
 
-### Open, unassigned work orders
-GET {{api}}/api/work-orders?status=Open&unassigned=true
+### Open work orders
+GET {{api}}/api/work-orders?status=Open
 
 ### One work order
 GET {{api}}/api/work-orders/1

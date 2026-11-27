@@ -32,7 +32,6 @@ export function WorkOrderDetailPanel({ id, technicians, version, onChanged, onCl
   const [loadError, setLoadError] = useState<string | null>(null)
   const [actionError, setActionError] = useState<string | null>(null)
   const [technicianId, setTechnicianId] = useState('')
-  const [downtime, setDowntime] = useState('')
   const [busy, setBusy] = useState(false)
 
   useEffect(() => {
@@ -110,12 +109,6 @@ export function WorkOrderDetailPanel({ id, technicians, version, onChanged, onCl
         <dd>{formatDateTime(workOrder.startedAt)}</dd>
         <dt>Completed</dt>
         <dd>{formatDateTime(workOrder.completedAt)}</dd>
-        {workOrder.downtimeMinutes !== null && (
-          <>
-            <dt>Downtime</dt>
-            <dd>{workOrder.downtimeMinutes} min</dd>
-          </>
-        )}
       </dl>
 
       {isOpen && (
@@ -140,19 +133,6 @@ export function WorkOrderDetailPanel({ id, technicians, version, onChanged, onCl
           </div>
 
           <h3>Status</h3>
-          {workOrder.allowedNextStatuses.includes('Completed') && (
-            <label className="row">
-              Downtime (minutes)
-              <input
-                type="number"
-                min={0}
-                value={downtime}
-                onChange={(e) => setDowntime(e.target.value)}
-                placeholder="0 if none"
-                className="short"
-              />
-            </label>
-          )}
           <div className="row">
             {workOrder.allowedNextStatuses.map((next) => (
               <button
@@ -160,15 +140,7 @@ export function WorkOrderDetailPanel({ id, technicians, version, onChanged, onCl
                 type="button"
                 disabled={busy}
                 className={next === 'Completed' ? 'primary' : ''}
-                onClick={() =>
-                  run(() =>
-                    api.changeStatus(
-                      workOrder.id,
-                      next,
-                      next === 'Completed' && downtime !== '' ? Number(downtime) : undefined,
-                    ),
-                  )
-                }
+                onClick={() => run(() => api.changeStatus(workOrder.id, next))}
               >
                 {ACTION_LABELS[next]}
               </button>

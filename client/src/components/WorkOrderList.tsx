@@ -11,14 +11,12 @@ import {
   type PagedResult,
   type Priority,
   type Status,
-  type TechnicianSummary,
   type WorkOrderFilters,
   type WorkOrderListItem,
 } from '../api.ts'
 
 interface Props {
   equipment: EquipmentSummary[]
-  technicians: TechnicianSummary[]
   selectedId: number | null
   presetEquipmentId?: number
   version: number
@@ -27,13 +25,11 @@ interface Props {
 }
 
 const PAGE_SIZE = 20
-const UNASSIGNED = 'unassigned'
 
-export function WorkOrderList({ equipment, technicians, selectedId, presetEquipmentId, version, onSelect, onError }: Props) {
+export function WorkOrderList({ equipment, selectedId, presetEquipmentId, version, onSelect, onError }: Props) {
   const [status, setStatus] = useState<Status | ''>('')
   const [priority, setPriority] = useState<Priority | ''>('')
   const [equipmentId, setEquipmentId] = useState(presetEquipmentId ? String(presetEquipmentId) : '')
-  const [technician, setTechnician] = useState('')
   const [page, setPage] = useState(1)
   const [result, setResult] = useState<PagedResult<WorkOrderListItem> | null>(null)
 
@@ -42,8 +38,6 @@ export function WorkOrderList({ equipment, technicians, selectedId, presetEquipm
       status: status || undefined,
       priority: priority || undefined,
       equipmentId: equipmentId ? Number(equipmentId) : undefined,
-      technicianId: technician && technician !== UNASSIGNED ? Number(technician) : undefined,
-      unassigned: technician === UNASSIGNED,
       page,
       pageSize: PAGE_SIZE,
     }
@@ -56,7 +50,7 @@ export function WorkOrderList({ equipment, technicians, selectedId, presetEquipm
     return () => {
       ignore = true
     }
-  }, [status, priority, equipmentId, technician, page, version, onError])
+  }, [status, priority, equipmentId, page, version, onError])
 
   // Any filter change starts again from page 1.
   function filterSetter<T>(set: (value: T) => void) {
@@ -84,16 +78,6 @@ export function WorkOrderList({ equipment, technicians, selectedId, presetEquipm
             {PRIORITIES.map((p) => (
               <option key={p} value={p}>
                 {p}
-              </option>
-            ))}
-          </select>
-          <select aria-label="Technician" value={technician} onChange={(e) => filterSetter(setTechnician)(e.target.value)}>
-            <option value="">All technicians</option>
-            <option value={UNASSIGNED}>Unassigned</option>
-            {technicians.map((t) => (
-              <option key={t.id} value={t.id}>
-                {t.name}
-                {t.isActive ? '' : ' (inactive)'}
               </option>
             ))}
           </select>

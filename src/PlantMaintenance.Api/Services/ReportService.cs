@@ -17,42 +17,29 @@ public class ReportService(AppDbContext db, TimeProvider clock) : IReportService
     {
         var today = PlantClock.Today(clock);
         var weekAgo = clock.GetUtcNow().UtcDateTime.AddDays(-7);
-        var open = db.WorkOrders.Where(w => WorkOrderRules.OpenStatuses.Contains(w.Status));
 
-        var byStatus = await open
-            .GroupBy(w => w.Status)
-            .Select(g => new { Status = g.Key, Count = g.Count() })
+        var workOrders = await db.WorkOrders
+            .Include(w => w.Equipment)
+            .Include(w => w.Technician)
             .ToListAsync(ct);
 
-        var byPriority = await open
-            .GroupBy(w => w.Priority)
-            .Select(g => new { Priority = g.Key, Count = g.Count() })
-            .ToListAsync(ct);
-
-        var byLine = await open
-            .GroupBy(w => w.Equipment.Line)
-            .Select(g => new CountByKey(g.Key, g.Count()))
-            .ToListAsync(ct);
-
-        var overdue = await open.CountAsync(w => w.DueDate < today, ct);
-        var unassigned = await open.CountAsync(w => w.TechnicianId == null, ct);
-        var completedLastWeek = await db.WorkOrders.CountAsync(
-            w => w.Status == WorkOrderStatus.Completed && w.CompletedAt >= weekAgo, ct);
-
-        int CountFor(WorkOrderStatus status) => byStatus.FirstOrDefault(s => s.Status == status)?.Count ?? 0;
+        var open = workOrders.Where(w => WorkOrderRules.IsOpen(w.Status)).ToList();
 
         return new Dashboard(
-            CountFor(WorkOrderStatus.Open),
-            CountFor(WorkOrderStatus.InProgress),
-            CountFor(WorkOrderStatus.OnHold),
-            overdue,
-            unassigned,
-            completedLastWeek,
+            open.Count(w => w.Status == WorkOrderStatus.Open),
+            open.Count(w => w.Status == WorkOrderStatus.InProgress),
+            open.Count(w => w.Status == WorkOrderStatus.OnHold),
+            open.Count(w => w.DueDate < today),
+            open.Count(w => w.TechnicianId == null),
+            workOrders.Count(w => w.Status == WorkOrderStatus.Completed && w.CompletedAt >= weekAgo),
             Enum.GetValues<WorkOrderPriority>()
                 .Reverse()
-                .Select(p => new CountByKey(p.ToString(), byPriority.FirstOrDefault(x => x.Priority == p)?.Count ?? 0))
+                .Select(p => new CountByKey(p.ToString(), open.Count(w => w.Priority == p)))
                 .ToList(),
-            byLine.OrderByDescending(x => x.Count).ToList());
+            open.GroupBy(w => w.Equipment.Line)
+                .Select(g => new CountByKey(g.Key, g.Count()))
+                .OrderByDescending(x => x.Count)
+                .ToList());
     }
 
     public async Task<RepairTimeReport> GetRepairTimeAsync(int days, CancellationToken ct = default)
@@ -81,13 +68,13 @@ public class ReportService(AppDbContext db, TimeProvider clock) : IReportService
                 g.Key.Name,
                 g.Key.Line,
                 g.Count(),
-                Math.Round(g.Average(w => (w.CompletedAt - w.ReportedAt).TotalHours), 1)))
+                Math.Round(g.Average(w => (w.CompletedAt - w.ReportedAt).Hours), 1)))
             .OrderByDescending(r => r.AverageRepairHours)
             .ToList();
 
         double? overall = completed.Count == 0
             ? null
-            : Math.Round(completed.Average(w => (w.CompletedAt - w.ReportedAt).TotalHours), 1);
+            : Math.Round(completed.Average(w => (w.CompletedAt - w.ReportedAt).Hours), 1);
 
         return new RepairTimeReport(days, overall, rows);
     }

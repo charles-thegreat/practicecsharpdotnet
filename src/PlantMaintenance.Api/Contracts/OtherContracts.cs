@@ -9,8 +9,7 @@ public record EquipmentSummary(
     string Line,
     string Type,
     bool IsActive,
-    int OpenWorkOrders,
-    int DowntimeMinutesLast90Days);
+    int OpenWorkOrders);
 
 public record EquipmentDetail(
     int Id,

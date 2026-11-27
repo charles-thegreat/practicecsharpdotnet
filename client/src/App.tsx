@@ -70,7 +70,6 @@ export default function App() {
           <WorkOrderList
             key={equipmentFilter ?? 'all'}
             equipment={equipment}
-            technicians={technicians}
             selectedId={selectedId}
             presetEquipmentId={equipmentFilter}
             version={version}

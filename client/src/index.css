@@ -118,6 +118,5 @@ tr.inactive td { color: var(--muted); }
 .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .form button[type='submit'] { align-self: flex-start; }
 input.short { width: 110px; }
-.field-error { color: var(--danger); font-weight: 400; font-size: 0.85rem; }
 .error { color: var(--danger); background: var(--danger-bg); padding: 8px 12px; border-radius: 6px; margin: 8px 0 0; }
 .error.banner { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 16px; }

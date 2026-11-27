@@ -10,7 +10,7 @@ var databaseProvider = builder.Services.AddAppDatabase(builder.Configuration);
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddScoped<IWorkOrderService, WorkOrderService>();
 builder.Services.AddScoped<IEquipmentService, EquipmentService>();
-builder.Services.AddScoped<ITechnicianService, TechnicianService>();
+builder.Services.AddSingleton<ITechnicianService, TechnicianService>();
 builder.Services.AddScoped<IReportService, ReportService>();
 
 builder.Services

@@ -173,13 +173,6 @@ public static class SeedData
                 workOrder.TechnicianId = all[random.Next(all.Count)].Id;
                 workOrder.StartedAt = reportedAt.AddHours(repairHours * random.NextDouble() * 0.3);
                 workOrder.CompletedAt = finishedBy;
-                workOrder.DowntimeMinutes = priority switch
-                {
-                    WorkOrderPriority.Critical => 30 + random.Next(480),
-                    WorkOrderPriority.High => random.Next(240),
-                    WorkOrderPriority.Medium => random.Next(100) < 50 ? 0 : random.Next(90),
-                    _ => 0,
-                };
             }
         }
         else
