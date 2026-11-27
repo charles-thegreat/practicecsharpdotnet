@@ -1,0 +1,49 @@
+@api = http://localhost:5080
+
+### Dashboard
+GET {{api}}/api/reports/dashboard
+
+### Work orders (paged; filters: status, priority, equipmentId, technicianId, unassigned)
+GET {{api}}/api/work-orders?page=1&pageSize=20
+
+### Open, unassigned work orders
+GET {{api}}/api/work-orders?status=Open&unassigned=true
+
+### One work order
+GET {{api}}/api/work-orders/1
+
+### Create a work order
+POST {{api}}/api/work-orders
+Content-Type: application/json
+
+{
+  "title": "Hydraulic leak at transfer press",
+  "description": "Puddle under the main cylinder.",
+  "priority": "High",
+  "equipmentId": 1,
+  "dueDate": null
+}
+
+### Assign a technician (null to unassign)
+PUT {{api}}/api/work-orders/1/technician
+Content-Type: application/json
+
+{ "technicianId": 3 }
+
+### Change status
+PUT {{api}}/api/work-orders/1/status
+Content-Type: application/json
+
+{ "status": "InProgress" }
+
+### Allowed status changes
+GET {{api}}/api/work-orders/workflow
+
+### Equipment
+GET {{api}}/api/equipment
+
+### Technicians
+GET {{api}}/api/technicians
+
+### Repair time report
+GET {{api}}/api/reports/repair-time?days=90
