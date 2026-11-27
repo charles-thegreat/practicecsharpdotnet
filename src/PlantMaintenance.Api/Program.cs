@@ -33,7 +33,7 @@ using (var scope = app.Services.CreateScope())
 
     if (app.Environment.IsDevelopment())
     {
-        var count = app.Configuration.GetValue("Seed:WorkOrderCount", 40_000);
+        var count = app.Configuration.GetValue("Seed:WorkOrderCount", 150_000);
         await SeedData.EnsureSeededAsync(db, TimeProvider.System, count, app.Logger);
     }
 }
